@@ -684,8 +684,7 @@ FACTIONS.push({
       kit:{ maxItemCost:10, needWeapon:true },
       ab:[["Chattel","In a campaign, can be sold for 25 plus half its battlekit."],
           ["Dark Blessing","When taken Out of Action, the nearest friendly ELITE HERETIC gains a Blessing Marker."],
-          ["Law of Hell","If it takes an enemy ELITE Out of Action it is freed and leaves the warband."],
-          ["Cheap Gear","Only battlekit costing 10 or less, and must carry at least one weapon."]] }),
+          ["Law of Hell","If it takes an enemy ELITE Out of Action it is freed and leaves the warband."]] }),
     M({ id:"anointed", n:"Anointed Heavy Infantry", cost:95, max:5, mv:'6"', r:1, m:1, a:-2, base:"32mm", kw:["HERETIC","STRONG"],
       kit:{ fixed:["reinforced","infernal_brand"], deny:["armour"] } }),
     M({ id:"witch", n:"Artillery Witch", cost:100, max:1, max2if1000:true, mv:'6"', r:0, m:-1, a:0, base:"32mm", kw:["HERETIC","ARTIFICIAL","NEGATE FEAR","NEGATE GAS"],
@@ -853,16 +852,14 @@ FACTIONS.push({
       ab:[["Blood Magic","Spell (Cost 1), free: cast before rolling injuries for its attack to give every Injury Roll from it +1 INJURY DICE."]] }),
     M({ id:"wretched", n:"Wretched", cost:20, mv:'6"', r:-1, m:-1, a:0, base:"25mm", kw:["THE COURT"],
       kit:{ maxItemCost:10, needWeapon:true },
-      ab:[["Law of Hell","If it takes an enemy ELITE Out of Action it is freed and leaves the warband."],
-          ["Outnumbered","DEMONIC models must outnumber the Wretched. Only battlekit costing 10 or less, at least one weapon."]] }),
+      ab:[["Law of Hell","If it takes an enemy ELITE Out of Action it is freed and leaves the warband."]] }),
     M({ id:"locust", n:"Pit Locust", cost:90, max:3, mv:'8"/Flying', r:0, m:2, a:-2, base:"30x60mm", kw:["THE COURT","DEMONIC","FEAR","FLYING"],
       kit:{ closed:true, allowItems:["crown_hellfire"] },
       ab:[["Poison Stingers","Fights without a weapon with CLEAVE 2 and SHRAPNEL."]] }),
     M({ id:"yoke", n:"Yoke Fiend", cost:30, mv:'6"', r:0, m:1, a:0, base:"32mm", kw:["THE COURT","DEMONIC"],
       kit:{ maxRanged:1, rangedMaxCost:30 },
       ab:[["Hateful","If an enemy (not BLACK GRAIL or DEMONIC) is visible within 12\" and it isn't in melee, it must charge the closest one, standing up first if Down."],
-          ["Torturer","May attack a non-DEMONIC friend instead (then no further attacks that activation)."],
-          ["Gear","One ranged weapon costing 30 or less; any other battlekit."]] }),
+          ["Torturer","May attack a non-DEMONIC friend instead (then no further attacks that activation)."]] }),
     M({ id:"saint", n:"Desecrated Saint", cost:140, max:1, mv:'6"', r:null, m:3, a:-3, base:"60mm", kw:["THE COURT","DEMONIC","IGNORE OFF-HAND","FEAR","STRONG","TOUGH"],
       kit:{ saint:true },
       ab:[["Many Arms","Up to three 1-handed melee weapons, or two 1-handed and one 2-handed. Nothing else."],
@@ -1392,8 +1389,7 @@ I("shark_talisman","Shark Tooth Talisman","EQ","-",["CONSUMABLE","NEGATE FEAR"],
         kit:{ maxItemCost:10, needWeapon:true }, ups:[UNSEEN],
         ab:[["Chattel","In a campaign, can be sold for 25 plus half the cost of its battlekit."],
             ["Dark Blessing","When taken Out of Action, the nearest friendly ELITE HERETIC gains a Blessing Marker."],
-            ["Law of Hell","If it takes an enemy ELITE Out of Action it is freed and leaves the warband."],
-            ["Cheap Gear","Only battlekit costing 10 or less, and must carry at least one weapon."]] }),
+            ["Law of Hell","If it takes an enemy ELITE Out of Action it is freed and leaves the warband."]] }),
       M({ id:"anointed", n:"Anointed Heretic Raider", cost:95, max:2, mv:'6"', r:1, m:1, a:-2, base:"32mm", kw:["HERETIC","STRONG"],
         kit:{ fixed:["reinforced","infernal_brand"], deny:["armour"] }, ups:[UNSEEN] }),
       M({ id:"seahag", n:"Sea Hag", cost:100, max:1, mv:'6"', r:0, m:-1, a:0, base:"32mm", kw:["HERETIC","ARTIFICIAL","NEGATE FEAR","NEGATE GAS"],
@@ -1556,7 +1552,7 @@ function Ctx(W) {
     if (e.elite && !e.kw.includes("ELITE")) e.kw.push("ELITE");
     const its = X.items(m);
     if (its.includes("machine_armour") && parseInt(e.base) < 40) e.base = "40mm";
-    if (its.includes("tank_palanquin")) e.base = "50mm";
+    if (its.includes("tank_palanquin")) { e.base = "50mm"; if (!e.kw.includes("STRONG")) e.kw.push("STRONG"); }
     if (its.includes("ducal_armour")) { e.mv = '10"/Flying'; if (!e.kw.includes("FLYING")) e.kw.push("FLYING"); }
     if (its.includes("armour_fly")) { e.mv = '8"/Flying'; if (!e.kw.includes("FLYING")) e.kw.push("FLYING"); }
     if (its.includes("anfarro") && e.m !== null) e.m = (e.m || 0) + 1;
@@ -1750,7 +1746,7 @@ function Ctx(W) {
         if (w.length + sh.length > 1) out.push("HELD item: the free hand takes one 1-handed weapon or a shield.");
       }
     }
-    if (k.needWeapon && !its.some(i => ["ranged","melee"].includes(itemCat(i)))) out.push("Must carry at least one weapon.");
+    if (k.needWeapon && !its.some(i => ["ranged","melee","grenade"].includes(itemCat(i)))) out.push("Must carry at least one weapon.");
     if (k.needArmour && !(byCat.armour || []).length) out.push("Must wear a suit of armour.");
     if (k.needMelee && !its.some(i => itemCat(i) === "melee")) out.push("Must buy its melee weapons.");
     if (k.needStandard && !its.includes("standard")) out.push("Chaste Order: must wear Standard Armour.");
@@ -3108,6 +3104,10 @@ function buildPDF_(W, withRules) {
     });
     y += 14;
   };
+  const isWeapon = i => ["ranged", "melee", "grenade"].includes(itemCat(i));
+  const weaponRules = its => { let any = false;
+    [...new Set(its)].filter(isWeapon).forEach(i => { const t = fullItemRule(i, ITEMS[i].x); if (t) { rich("+ " + ITEMS[i].n + ":", t, 10.2); any = true; } });
+    if (any) y += 6; };
   const para = (txt, size, style, color, indent, lh) => { doc.setFont("Garamond", style || "normal"); doc.setFontSize(size); doc.setTextColor(...(color || INK));
     const lines = doc.splitTextToSize(pdfText(txt), CW - (indent || 0)); lines.forEach(l => { need(size * (lh || 1.25)); doc.text(l, ML + (indent || 0), y); y += size * (lh || 1.25); }); };
   const rich = (label, txt, size, indent) => { // red bold label + text
@@ -3167,7 +3167,7 @@ function buildPDF_(W, withRules) {
       y += 44;
       const kit = X.items(m).map(i => { usedItems.add(i); return ITEMS[i].n; });
       rich("Battlekit", kit.length ? kit.join(", ") : "None", 10.5);
-      if (withRules) weaponTable(X.items(m));
+      if (withRules) { weaponTable(X.items(m)); weaponRules(X.items(m)); }
       const ups = def.ups.filter(u => X.hasUp(m, u.id)).map(u => u.n); def.opts.forEach(o => { const ch = X.optChoice(m, def, o); if (ch !== o.choices[0]) ups.push(ch.n.replace(/ \(\+\d+\)$/, "")); });
       if (ups.length) rich("Upgrades", ups.join(", "), 10.5);
       const gp = (W.goetic && W.goetic[m.uid]) || []; if (gp.length) rich("Goetic Powers", gp.map(p => GOETIC.find(x => x.id === p).n).join(", "), 10.5);
@@ -3183,11 +3183,13 @@ function buildPDF_(W, withRules) {
     });
   });
   // ----- battlekit reference
-  if (usedItems.size && withRules) {
+  usedItems.forEach(i => ITEMS[i].k.forEach(k => usedKw.add(k)));
+  const refItems = [...usedItems].filter(i => !isWeapon(i)); // weapons are printed in full with each model
+  if (refItems.length && withRules) {
     newPage();
     doc.setFont("Fraktur", "normal"); doc.setFontSize(22); doc.setTextColor(...RED); doc.text("Battlekit", ML, y); y += 18;
-    [...usedItems].sort((a, b) => ITEMS[a].n.localeCompare(ITEMS[b].n)).forEach(i => {
-      const it = ITEMS[i]; it.k.forEach(k => usedKw.add(k));
+    refItems.sort((a, b) => ITEMS[a].n.localeCompare(ITEMS[b].n)).forEach(i => {
+      const it = ITEMS[i];
       const tname = { "1H": "1-Handed", "2H": "2-Handed", GR: "Grenade", SH: "Shield", AR: "Armour", EQ: "Equipment", SP: "Special" }[it.t];
       need(30); rich(it.n + ".", tname + (it.r && it.r !== "-" ? ", " + it.r : "") + (it.k.length ? ". " + it.k.join(", ") : "") + (it.x ? ". " + fullItemRule(i, it.x) : "."), 10.2); y += 2;
     });
